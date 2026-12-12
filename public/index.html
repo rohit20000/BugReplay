@@ -28,11 +28,21 @@ nav button[aria-pressed=true]{background:#153831;color:white}
 #timeline b{display:inline-grid;place-items:center;margin:0 12px 0 -42px;background:#b7f680;border-radius:50%;width:30px;height:30px;font-size:13px}
 #timeline code{display:block;overflow-wrap:anywhere;color:#49665e;font-size:13px}
 #timeline li.link b{background:#bcddff}
+#editor article{min-width:0}
+#editor label{display:block;margin:14px 0 5px;font-weight:600}
+#editor input,#editor textarea{display:block;width:100%;min-width:0;background:#f4f7f5;color:inherit;border:1px solid #ccd9d2;border-radius:9px;padding:10px;font:inherit}
+#editor textarea{resize:vertical}
+#editor video{width:100%;max-height:300px;background:#102f2b;border-radius:10px;margin-top:10px}
+#editor small{display:block;margin-top:8px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#example,#discard{background:#e3f3ef}
+#preview{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 system-ui;color:#ecf6ed}
 </style>
 <header><span>● LOCAL SESSION</span>↻ BugReplay</header>
 <main>
 <nav aria-label="Workspace">
 <button aria-pressed="true" aria-controls="demo">Checkout lab</button>
+<button aria-pressed="false" aria-controls="videoReport">Video report</button>
 <button aria-pressed="false" aria-controls="imports">Import recording</button>
 </nav>
 <div id="demo"><h1>Checkout replay lab</h1>
@@ -56,7 +66,43 @@ nav button[aria-pressed=true]{background:#153831;color:white}
 <div id="status" role="status">Up to 100 clicks · 256 KB maximum</div>
 <ol id="timeline" aria-label="Click sequence"></ol>
 <small>Each path starts at the HTML root. Numbers show child positions, counting from 1. Matching paths indicate the same position in the page layout.</small>
-</article></div></main>
+</article></div><div id="videoReport" hidden>
+<h1>Turn a recording into a bug report</h1>
+<p>Play the clip, mark the important moments and describe what went wrong. Everything stays in this tab.</p>
+<form id="editor">
+<section>
+<article>
+<h2>1 &nbsp; Review the recording</h2>
+<label for="clip">Choose an MP4 or WebM file</label>
+<input type="file" id="clip" accept="video/mp4,video/webm,.mp4,.webm">
+<video controls playsinline preload="metadata" aria-label="Bug recording" hidden></video>
+<small role="status" id="clipStatus">You can also write a report without a video.</small>
+<div class="actions"><button type="button" id="mark" disabled>+ Mark current time</button>
+<button type="button" id="example">Try checkout example</button></div>
+<label for="actions">Steps to reproduce</label>
+<textarea id="actions" rows="6" required placeholder="One action per line. For example, add two headphones to the cart."></textarea>
+<small>Pause at an action, mark its time, then type what happened.</small>
+</article>
+<article>
+<h2>2 &nbsp; Describe the problem</h2>
+<label for="summary">Bug title</label>
+<input id="summary" required placeholder="Discount leaves checkout total unchanged">
+<label for="environment">Page and environment (optional)</label>
+<input id="environment" placeholder="Checkout, Chrome on Windows">
+<label for="expected">What should have happened?</label>
+<textarea required rows="3" id="expected" placeholder="The coupon should reduce the total by 10%."></textarea>
+<label for="actual">What actually happened?</label>
+<textarea required rows="3" id="actual" placeholder="The total stayed the same after applying the coupon."></textarea>
+</article>
+</section>
+<footer>
+<h2>3 &nbsp; Developer report</h2>
+<pre id="preview"></pre>
+<small>Based on your notes. Review for private details before sharing. Attach the video separately. Refreshing clears the draft.</small>
+<div class="actions"><button type="submit">Download Markdown</button><button type="button" id="discard">Clear draft</button></div>
+</footer>
+</form>
+</div></main>
 <script>
 const $ = selector => document.querySelector(selector);
 const steps = [];
@@ -110,6 +156,7 @@ $('#verify').onclick = async () => {
 const tabs = document.querySelectorAll('nav button');
 for (const tab of tabs) {
   tab.onclick = () => {
+    if (tab.getAttribute('aria-controls') !== 'videoReport') $('video').pause();
     for (const option of tabs) {
       option.setAttribute('aria-pressed', String(option === tab));
       document.getElementById(option.getAttribute('aria-controls')).hidden = option !== tab;
@@ -181,4 +228,102 @@ function showReport(name, raw) {
   });
   $('#clear').hidden = false;
 }
+const editor = $('#editor');
+const player = $('video');
+const clip = $('#clip');
+const notes = $('#actions');
+const fields = [$('#summary'), $('#environment'), notes, $('#expected'), $('#actual')];
+let clipUrl = '';
+let ready = false;
+
+function releaseClip() {
+  ready = false;
+  $('#mark').disabled = true;
+  player.hidden = true;
+  player.removeAttribute('src');
+  player.load();
+  if (clipUrl) URL.revokeObjectURL(clipUrl);
+  clipUrl = '';
+}
+function clipError() {
+  releaseClip();
+  clip.value = '';
+  $('#clipStatus').textContent = 'Cannot play this video. Try a compatible MP4 or WebM file.';
+  preview();
+}
+clip.onchange = () => {
+  const file = clip.files[0];
+  if (!file) return;
+  releaseClip();
+  if (!/\.(mp4|webm)$/i.test(file.name) || !file.size) return clipError();
+  $('#clipStatus').textContent = 'Opening video...';
+  clipUrl = URL.createObjectURL(file);
+  player.src = clipUrl;
+  player.hidden = false;
+  preview();
+};
+player.onerror = () => { if (clipUrl) clipError(); };
+player.onloadedmetadata = () => {
+  if (!clipUrl || player.currentSrc !== clipUrl) return;
+  if (!player.videoWidth) return clipError();
+  ready = true;
+  $('#mark').disabled = false;
+  $('#clipStatus').textContent = 'Ready. Play the video to find a step.';
+  preview();
+};
+$('#mark').onclick = () => {
+  player.pause();
+  const seconds = Math.floor(player.currentTime);
+  const time = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+  notes.value = (notes.value.trimEnd() ? notes.value.trimEnd() + '\n' : '') + '[' + time + '] ';
+  notes.focus();
+  notes.setSelectionRange(notes.value.length, notes.value.length);
+  notes.scrollTop = notes.scrollHeight;
+  preview();
+};
+
+function preview() {
+  const [title, environment, actions, expected, actual] = fields.map(field => {
+    const value = field.value.trim();
+    field.setCustomValidity(field.required && !value ? 'Please describe this part of the issue.' : '');
+    return value;
+  });
+  const lines = actions.split('\n').map(line => line.trim()).filter(Boolean);
+  if (lines.some(line => /^\[\d+:\d+\]$/.test(line))) notes.setCustomValidity('Describe the action after each timestamp.');
+  const report = ['# ' + (title || 'Untitled issue'), '', 'Tester observations - verification pending'];
+  if (environment) report.push('Environment: ' + environment);
+  if (ready) report.push('Recording (attach separately): ' + clip.files[0].name);
+  report.push('', '## Steps to reproduce', ...lines.map((line, i) => (i + 1) + '. ' + line),
+    '', '## Expected result', expected, '', '## Actual result', actual);
+  $('#preview').textContent = report.join('\n');
+}
+editor.oninput = preview;
+editor.onsubmit = event => {
+  event.preventDefault();
+  preview();
+  if (!editor.reportValidity()) return;
+  const download = document.createElement('a');
+  download.href = URL.createObjectURL(new Blob([$('#preview').textContent + '\n'], { type: 'text/markdown' }));
+  download.download = 'bug-report.md';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(download.href), 10000);
+};
+function clearDraft() {
+  if ((clipUrl || fields.some(field => field.value)) && !confirm('Discard this draft and remove the video from this tab?')) return false;
+  releaseClip();
+  editor.reset();
+  $('#clipStatus').textContent = 'You can also write a report without a video.';
+  preview();
+  return true;
+}
+$('#discard').onclick = clearDraft;
+$('#example').onclick = () => {
+  if (!clearDraft()) return;
+  const example = ['Discount does not change the checkout total', 'Demo checkout, Chrome on Windows',
+    'Open the demo checkout.\nAdd two headphones at INR 1,000 each.\nClick Apply 10% off.',
+    'The discount should reduce the total to INR 1,800.', 'The total stays at INR 2,000.'];
+  fields.forEach((field, index) => field.value = example[index]);
+  preview();
+};
+preview();
 </script></html>

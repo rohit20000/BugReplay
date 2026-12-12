@@ -22,3 +22,7 @@ Model and reasoning settings were not independently verified for this session. R
 - Checked the actual extension export, discard, clear, malformed files, unsupported versions, empty and oversized recordings, invalid paths and absence of network requests during import.
 - Live Chrome check at 375px width preserved the checkout clicks after switching tabs and verified 2000 to 1800.
 Import troubleshooting: original error not reproduced with the shipped sample or extension export in Chrome. Added local Load sample and specific validation errors. Verified matching timelines and all four tests passed.
+
+## Video report editor
+- The imported paths did not tell testers what went wrong. Added explicit observations, timestamps, an editable example and Markdown export. No AI inference or external processing.
+- Four baseline tests passed. Five passed after the change, including a Chromium test of a playable WebM, malformed MP4, timestamp validation, edited text, download contents, clearing and no HTTP requests during editing. Valid MP4 playback depends on browser codecs and was not separately tested.
