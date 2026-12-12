@@ -1,0 +1,81 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BugReplay · Checkout lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#163832;font:16px/1.5 system-ui}
+header{background:#102f2b;color:white;padding:20px 6%;font-size:22px;font-weight:750}
+header span{float:right;color:#b8f687;font:13px monospace;margin-top:9px}
+main{max-width:990px;margin:6vh auto;padding:0 20px}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:0}p{margin:6px 0 26px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
+article{background:white;border:1px solid #dce4de;padding:24px;border-radius:20px}
+h2{font-size:19px;margin:0 0 14px}iframe{width:100%;border:0;height:177px}
+button,input,a{font:inherit;border:0;border-radius:9px;padding:10px 14px}
+button,a{cursor:pointer;background:#b7f680;font-weight:650;color:#153831}
+input{width:115px;background:#edf2ee}#reset{background:transparent;text-decoration:underline}
+ol{font:15px/2 monospace;max-height:155px;overflow:auto;padding-left:34px}
+footer{background:#123b35;color:white;border-radius:20px;margin-top:18px;padding:24px}
+a{display:inline-block;margin-top:16px}[hidden]{display:none}button:disabled{opacity:.5}
+</style>
+<header><span>● LOCAL SESSION</span>↻ BugReplay</header>
+<main><h1>Checkout replay lab</h1>
+<p>Add two items, apply the discount, then verify the same clicks against both builds.</p>
+<section><article><h2>01 &nbsp; Demo checkout · Original</h2>
+<iframe title="Demo checkout" src="/store.html?before"></iframe>
+<label>Expected total ₹ <input type="number" min="0" value="1800" required></label></article>
+<article><h2>02 &nbsp; Recorded clicks</h2>
+<ol></ol><p id="hint">Waiting for your first click…</p>
+<button id="verify" disabled>▶ Verify fix</button><button id="reset">Reset</button></article></section>
+<footer aria-live="polite"><h2>03 &nbsp; Proof of fix</h2>
+<div id="result">Run a replay to compare the totals.</div>
+<a hidden download="regression.cjs">Download test ↓</a></footer></main>
+<script>
+const $ = selector => document.querySelector(selector);
+const steps = [];
+let version = 0;
+function clearResult() {
+  version++;
+  $('a').hidden = true;
+  $('#result').textContent = 'Run a replay to compare the totals.';
+}
+$('input').oninput = clearResult;
+$('#reset').onclick = () => location.reload();
+window.onmessage = event => {
+  if (event.origin !== location.origin || event.source !== $('iframe').contentWindow ||
+      !['add','discount'].includes(event.data)) return;
+  clearResult();
+  steps.push(event.data);
+  $('#hint').hidden = true;
+  const item = document.createElement('li');
+  item.textContent = event.data === 'add' ? 'Add item' : 'Apply discount';
+  $('ol').append(item);
+  $('ol').scrollTop = $('ol').scrollHeight;
+  $('#verify').disabled = steps.length > 30 || $('#verify').dataset.running === 'yes';
+  if (steps.length > 30) $('#result').textContent = '30-click limit reached. Reset to start again.';
+};
+$('#verify').onclick = async () => {
+  if (!$('input').reportValidity()) return;
+  clearResult();
+  const current = version;
+  const expected = $('input').valueAsNumber;
+  $('#verify').disabled = true;
+  $('#verify').dataset.running = 'yes';
+  $('#result').textContent = 'Replaying in two clean browser sessions…';
+  try {
+    const response = await fetch('/verify', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({steps, expected})});
+    if (!response.ok) throw Error();
+    const { before, after, source } = await response.json();
+    if (current !== version) return;
+    const verdict = after !== expected ? 'Fix failed' : before === expected ? 'Both passed' : 'Fix verified';
+    $('#result').textContent = verdict + ' · Original ₹' + before + ' → Patched ₹' + after + ' · Expected ₹' + expected;
+    $('a').href = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source);
+    $('a').hidden = false;
+  } catch {
+    if (current === version) $('#result').textContent = 'Replay unavailable. Check the server and browser installation, then retry.';
+  } finally {
+    $('#verify').dataset.running = 'no';
+    $('#verify').disabled = steps.length > 30;
+  }
+};
+</script></html>
