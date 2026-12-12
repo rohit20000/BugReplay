@@ -1,0 +1,17 @@
+{
+  "name": "bugreplay",
+  "version": "1.0.0",
+  "description": "Record and verify local browser regressions",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}
