@@ -1,0 +1,9 @@
+﻿{
+  "manifest_version": 3,
+  "name": "BugReplay • Click recorder",
+  "version": "0.1.0",
+  "description": "Click the toolbar icon to record button and link positions on this page. Stop to save a local JSON report.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "Start BugReplay on this page" },
+  "background": { "service_worker": "worker.js" }
+}

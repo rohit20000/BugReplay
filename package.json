@@ -4,7 +4,7 @@
   "description": "Record and verify local browser regressions",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --env-file-if-exists=.env.test --test test/*.test.js",
     "start": "node server.js"
   },
   "keywords": [],

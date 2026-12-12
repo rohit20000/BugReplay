@@ -9,3 +9,9 @@
 - Automate — Added a CI definition. Hosted run pending.
 
 Model and reasoning settings were not independently verified for this session. Record visible settings and rationale before future tasks.
+
+## Extension milestone
+- Baseline 3 tests passed. Added a Manifest V3 toolbar action using activeTab and scripting. No permanent website access requested.
+- Chose structural paths to avoid copying sensitive text or identifiers. Tradeoff: positions depend on the DOM layout.
+- Playwright loaded a temporary copy with a loopback grant to simulate permission on an intercepted test page. Checked duplicate activation, nested clicks, link, password field, synthetic click, download schema and discard. All four tests passed with cached Chromium 1228.
+- Actual toolbar activation and manual installation remain unverified. No external-site replay implemented.
