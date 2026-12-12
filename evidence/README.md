@@ -15,3 +15,9 @@ Model and reasoning settings were not independently verified for this session. R
 - Chose structural paths to avoid copying sensitive text or identifiers. Tradeoff: positions depend on the DOM layout.
 - Playwright loaded a temporary copy with a loopback grant to simulate permission on an intercepted test page. Checked duplicate activation, nested clicks, link, password field, synthetic click, download schema and discard. All four tests passed with cached Chromium 1228.
 - Actual toolbar activation and manual installation remain unverified. No external-site replay implemented.
+
+## Dashboard import
+- Connected the extension download to a browser-only ordered timeline. No upload or execution of the report.
+- The first integration run caught corrupted separator characters from shell encoding. Corrected the separators and reran all four tests successfully.
+- Checked the actual extension export, discard, clear, malformed files, unsupported versions, empty and oversized recordings, invalid paths and absence of network requests during import.
+- Live Chrome check at 375px width preserved the checkout clicks after switching tabs and verified 2000 to 1800.

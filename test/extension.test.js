@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { chromium } = require('playwright');
 
-test('recorder exports only trusted structural clicks and supports discard', async t => {
+test('extension exports trusted clicks and dashboard validates imports offline', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bugreplay-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const ext = path.join(dir, 'extension');
@@ -46,7 +46,8 @@ test('recorder exports only trusted structural clicks and supports discard', asy
     const box = await panel.boundingBox();
     const download = page.waitForEvent('download');
     await page.mouse.click(box.x + 45, box.y + box.height - 30);
-    const report = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
+    const exported = await (await download).path();
+    const report = JSON.parse(fs.readFileSync(exported, 'utf8'));
     assert.deepEqual(report, { version: 1, steps: [
       { action: 'click', kind: 'button', path: [2, 2] },
       { action: 'click', kind: 'link', path: [2, 3] }
@@ -55,6 +56,38 @@ test('recorder exports only trusted structural clicks and supports discard', asy
     const next = await panel.boundingBox();
     await page.mouse.click(next.x + next.width - 40, next.y + next.height - 30);
     assert.equal(await panel.count(), 0);
+
+    const dashboard = await context.newPage();
+    await dashboard.route('http://127.0.0.1/**', route => route.fulfill({
+      contentType: 'text/html',
+      path: path.resolve(__dirname, '../public',
+        route.request().url().endsWith('/') ? 'index.html' : 'store.html')
+    }));
+    await dashboard.goto('http://127.0.0.1/');
+    await dashboard.getByText('Import recording').click();
+    const input = dashboard.locator('#report');
+    const rows = dashboard.locator('#timeline li');
+    const requests = [];
+    dashboard.on('request', request => requests.push(request.url()));
+    await input.setInputFiles(exported);
+    await rows.nth(1).waitFor();
+    assert.deepEqual(await rows.locator('code').allTextContents(), ['HTML › 2 › 2', 'HTML › 2 › 3']);
+    assert.match(await dashboard.innerText('#status'), /Buttons: 1 · Links: 1/);
+    await dashboard.click('#clear');
+    assert.equal(await rows.count(), 0);
+    for (const [contents, message] of [
+      ['{', 'Invalid recording'],
+      [JSON.stringify({ version: 2, steps: [] }), 'Invalid recording'],
+      [JSON.stringify({ version: 1, steps: [] }), 'no clicks'],
+      [JSON.stringify({ version: 1, steps: Array(101).fill(report.steps[0]) }), 'Invalid recording'],
+      [JSON.stringify({ version: 1, steps: [{ ...report.steps[0], path: ['<script>'] }] }), 'Invalid recording'],
+      ['x'.repeat(262145), 'File too large']
+    ]) {
+      await input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(contents) });
+      await dashboard.locator('#status').filter({ hasText: message }).waitFor();
+      assert.equal(await rows.count(), 0);
+    }
+    assert.deepEqual(requests, []);
   } finally {
     await context.close();
   }

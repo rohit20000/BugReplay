@@ -1,0 +1,8 @@
+﻿{
+  "version": 1,
+  "steps": [
+    { "action": "click", "kind": "button", "path": [2, 3] },
+    { "action": "click", "kind": "button", "path": [2, 3] },
+    { "action": "click", "kind": "link", "path": [2, 4, 1] }
+  ]
+}

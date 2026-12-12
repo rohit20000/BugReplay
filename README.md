@@ -20,4 +20,10 @@ Only add and discount clicks are supported, up to 30 per recording. Refresh clea
 
 Use only on pages you have permission to test. Recording runs in the current top-level document. Save before leaving or reloading. The dashboard checkout is inside an iframe, so use the standalone link above. Chrome internal pages are unsupported.
 
-The report stores up to 100 trusted button/link clicks as element kinds and one-based child positions starting at the HTML root. Positions can change when layouts change. No page text, input values, URLs or screenshots are included. The report can still reveal interaction patterns. It cannot be imported into the dashboard yet.
+The report stores up to 100 trusted button/link clicks as element kinds and one-based child positions starting at the HTML root. Positions can change when layouts change. No page text, input values, URLs or screenshots are included. The report can still reveal interaction patterns.
+
+## Inspect an export
+
+At http://127.0.0.1:4173 choose **Import recording**, then open bugreplay-clicks.json or the synthetic examples/sample.json. The numbered timeline shows click order and position, without timestamps or page labels. Choose Clear to remove it. Switching tabs preserves the demo and timeline until refresh.
+
+Files are parsed locally (version 1, 100 clicks, 256 KB maximum). Imported actions are never executed. Replay remains restricted to the checkout demo.

@@ -16,9 +16,26 @@ input{width:115px;background:#edf2ee}#reset{background:transparent;text-decorati
 ol{font:15px/2 monospace;max-height:155px;overflow:auto;padding-left:34px}
 footer{background:#123b35;color:white;border-radius:20px;margin-top:18px;padding:24px}
 a{display:inline-block;margin-top:16px}[hidden]{display:none}button:disabled{opacity:.5}
+
+nav{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+nav button{background:transparent}
+nav button[aria-pressed=true]{background:#153831;color:white}
+#report{width:100%;max-width:440px;font-size:14px}
+#status{margin:14px 0;overflow-wrap:anywhere}
+#timeline{max-height:48vh;padding:0;list-style:none;font:16px/1.6 system-ui}
+#timeline li{border-left:2px solid #bddbcf;margin-left:15px;padding:0 0 20px 26px}
+#timeline li:last-child{border-color:transparent}
+#timeline b{display:inline-grid;place-items:center;margin:0 12px 0 -42px;background:#b7f680;border-radius:50%;width:30px;height:30px;font-size:13px}
+#timeline code{display:block;overflow-wrap:anywhere;color:#49665e;font-size:13px}
+#timeline li.link b{background:#bcddff}
 </style>
 <header><span>● LOCAL SESSION</span>↻ BugReplay</header>
-<main><h1>Checkout replay lab</h1>
+<main>
+<nav aria-label="Workspace">
+<button aria-pressed="true" aria-controls="demo">Checkout lab</button>
+<button aria-pressed="false" aria-controls="imports">Import recording</button>
+</nav>
+<div id="demo"><h1>Checkout replay lab</h1>
 <p>Add two items, apply the discount, then verify the same clicks against both builds.</p>
 <section><article><h2>01 &nbsp; Demo checkout · Original</h2>
 <iframe title="Demo checkout" src="/store.html?before"></iframe>
@@ -28,7 +45,18 @@ a{display:inline-block;margin-top:16px}[hidden]{display:none}button:disabled{opa
 <button id="verify" disabled>▶ Verify fix</button><button id="reset">Reset</button></article></section>
 <footer aria-live="polite"><h2>03 &nbsp; Proof of fix</h2>
 <div id="result">Run a replay to compare the totals.</div>
-<a hidden download="regression.cjs">Download test ↓</a></footer></main>
+<a hidden download="regression.cjs">Download test ↓</a></footer></div>
+<div id="imports" hidden>
+<h1>Click timeline</h1>
+<p>Open a BugReplay extension export. The file stays in this tab. Imported clicks are for inspection only.</p>
+<article>
+<h2><label for="report">Choose a JSON recording</label></h2>
+<input id="report" type="file" accept=".json,application/json">
+<button id="clear" hidden>Clear</button>
+<div id="status" role="status">Up to 100 clicks · 256 KB maximum</div>
+<ol id="timeline" aria-label="Click sequence"></ol>
+<small>Each path starts at the HTML root. Numbers show child positions, counting from 1. Matching paths indicate the same position in the page layout.</small>
+</article></div></main>
 <script>
 const $ = selector => document.querySelector(selector);
 const steps = [];
@@ -38,7 +66,7 @@ function clearResult() {
   $('a').hidden = true;
   $('#result').textContent = 'Run a replay to compare the totals.';
 }
-$('input').oninput = clearResult;
+$('input[type=number]').oninput = clearResult;
 $('#reset').onclick = () => location.reload();
 window.onmessage = event => {
   if (event.origin !== location.origin || event.source !== $('iframe').contentWindow ||
@@ -48,16 +76,16 @@ window.onmessage = event => {
   $('#hint').hidden = true;
   const item = document.createElement('li');
   item.textContent = event.data === 'add' ? 'Add item' : 'Apply discount';
-  $('ol').append(item);
-  $('ol').scrollTop = $('ol').scrollHeight;
+  $('#demo ol').append(item);
+  $('#demo ol').scrollTop = $('#demo ol').scrollHeight;
   $('#verify').disabled = steps.length > 30 || $('#verify').dataset.running === 'yes';
   if (steps.length > 30) $('#result').textContent = '30-click limit reached. Reset to start again.';
 };
 $('#verify').onclick = async () => {
-  if (!$('input').reportValidity()) return;
+  if (!$('input[type=number]').reportValidity()) return;
   clearResult();
   const current = version;
-  const expected = $('input').valueAsNumber;
+  const expected = $('input[type=number]').valueAsNumber;
   $('#verify').disabled = true;
   $('#verify').dataset.running = 'yes';
   $('#result').textContent = 'Replaying in two clean browser sessions…';
@@ -76,6 +104,62 @@ $('#verify').onclick = async () => {
   } finally {
     $('#verify').dataset.running = 'no';
     $('#verify').disabled = steps.length > 30;
+  }
+};
+
+const tabs = document.querySelectorAll('nav button');
+for (const tab of tabs) {
+  tab.onclick = () => {
+    for (const option of tabs) {
+      option.setAttribute('aria-pressed', String(option === tab));
+      document.getElementById(option.getAttribute('aria-controls')).hidden = option !== tab;
+    }
+  };
+}
+
+let revision = 0;
+function resetReport(message) {
+  revision++;
+  $('#timeline').replaceChildren();
+  $('#status').textContent = message;
+  $('#clear').hidden = true;
+}
+$('#clear').onclick = () => resetReport('Recording cleared. Choose another file.');
+function validStep(step) {
+  return step?.action === 'click' && ['button', 'link'].includes(step.kind) &&
+    Array.isArray(step.path) && step.path.length > 0 &&
+    step.path.every(n => Number.isSafeInteger(n) && n > 0);
+}
+$('#report').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  resetReport('Reading recording...');
+  const current = revision;
+  if (file.size > 256 * 1024) return resetReport('File too large. Choose a recording up to 256 KB.');
+  try {
+    const raw = await file.text();
+    if (current !== revision) return;
+    const data = JSON.parse(raw);
+    if (data?.version !== 1 || !Array.isArray(data.steps) ||
+        data.steps.length > 100 || !data.steps.every(validStep)) throw Error();
+    if (!data.steps.length) return resetReport('This recording contains no clicks.');
+    const buttons = data.steps.filter(step => step.kind === 'button').length;
+    $('#status').textContent = file.name + ' · Clicks: ' + data.steps.length +
+      ' · Buttons: ' + buttons + ' · Links: ' + (data.steps.length - buttons);
+    data.steps.forEach(({kind, path}, index) => {
+      const row = document.createElement('li');
+      row.className = kind;
+      const number = document.createElement('b');
+      number.textContent = index + 1;
+      const detail = document.createElement('code');
+      detail.textContent = 'HTML › ' + path.join(' › ');
+      row.append(number, kind === 'button' ? 'Button click' : 'Link click', detail);
+      $('#timeline').append(row);
+    });
+    $('#clear').hidden = false;
+  } catch {
+    if (current === revision) resetReport('Invalid recording. Choose a BugReplay v1 JSON export with up to 100 clicks.');
   }
 };
 </script></html>
