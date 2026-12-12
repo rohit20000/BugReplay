@@ -1,9 +1,30 @@
-﻿{
+{
   "manifest_version": 3,
-  "name": "BugReplay • Click recorder",
-  "version": "0.1.0",
-  "description": "Click the toolbar icon to record button and link positions on this page. Stop to save a local JSON report.",
-  "permissions": ["activeTab", "scripting"],
-  "action": { "default_title": "Start BugReplay on this page" },
-  "background": { "service_worker": "worker.js" }
+  "name": "BugReplay • Local bug recorder",
+  "version": "0.2.0",
+  "minimum_chrome_version": "116",
+  "description": "Record the last minute of a tab or export click positions. Review video in your local BugReplay dashboard.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabCapture",
+    "storage"
+  ],
+  "action": {
+    "default_title": "BugReplay",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
 }

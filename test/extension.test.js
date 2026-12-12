@@ -11,7 +11,7 @@ test('extension exports trusted clicks and dashboard validates imports offline',
   const ext = path.join(dir, 'extension');
   fs.cpSync(path.resolve(__dirname, '../extension'), ext, { recursive: true });
   const manifest = require('../extension/manifest.json');
-  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting']);
+  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'tabCapture', 'storage']);
   assert.equal(manifest.host_permissions, undefined);
   // Simulate a toolbar grant on the test origin in this temporary copy only.
   fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({
@@ -25,6 +25,12 @@ test('extension exports trusted clicks and dashboard validates imports offline',
     context.setDefaultTimeout(6000);
     const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const page = context.pages()[0];
+    const popup = await context.newPage();
+    await popup.goto(worker.url().replace('worker.js', 'popup.html'));
+    await popup.getByText('Record this tab').waitFor();
+    await popup.getByText('Record clicks only').waitFor();
+    await popup.close();
+    await page.bringToFront();
     await page.route('http://127.0.0.1/**', route => route.fulfill({
       contentType: 'text/html',
       body: '<input type="password"><button id="private"><span>secret</span></button><a href="#private">next</a>'

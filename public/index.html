@@ -1,6 +1,6 @@
 ﻿<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BugReplay · Checkout lab</title>
+<title>BugReplay | Video report</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#163832;font:16px/1.5 system-ui}
 header{background:#102f2b;color:white;padding:20px 6%;font-size:22px;font-weight:750}
@@ -37,14 +37,75 @@ nav button[aria-pressed=true]{background:#153831;color:white}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 #example,#discard{background:#e3f3ef}
 #preview{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 system-ui;color:#ecf6ed}
+
+.capture{border-radius:18px;background:#113932;color:white;padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.capture small{display:block;color:#d4e6df}
+.capture .actions{margin:0}
+#cancelCapture{background:#e1eeea}
+#stopCapture{background:#ffc5b2}
+#record{min-width:160px}
+#saveVideo{background:#e3f3ef}
+#assist{margin-top:18px}
+.aiHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.aiHead h2{margin:0}
+#frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+#frames img{display:block;width:100%;border-radius:7px;border:1px solid #c5dbd4;margin-bottom:6px}
+#frames input{width:auto;display:inline;margin-right:8px;accent-color:#113932}
+#frames label{cursor:pointer;font:13px system-ui}
+#analyze{margin-top:16px}
+#suggestion{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 system-ui}
+body{background:#f3f6f4;color:#102f2b;font-family:"Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,calc((100vw - 1100px)/2));min-height:72px;gap:18px}
+header .brand{display:flex;gap:10px;align-items:center;letter-spacing:-.7px}
+header span{font:600 12px system-ui;color:#b7f680;letter-spacing:.5px}
+main{max-width:1140px;margin:32px auto 50px}
+nav{margin:0;gap:2px}
+nav button{color:#b8ceca;font-size:14px;padding:10px 16px;border-radius:10px}
+nav button[aria-pressed=true]{background:#2c5049;color:#fff}
+nav button:hover{background:#365c54}
+button:hover,a:hover{filter:brightness(.96)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #319973;outline-offset:3px}
+h1{font-size:clamp(32px,4vw,42px);line-height:1.25;font-weight:710}
+h1+p{color:#48635d;font-size:15px;margin:8px 0 22px}
+article,.capture,footer{border-radius:16px}
+article{box-shadow:0 3px 8px #123b3505}
+.capture{padding:20px 24px;background:linear-gradient(108deg,#133b35,#185949);position:relative;overflow:hidden}
+.capture strong{font-size:19px;letter-spacing:-.4px}
+.capture small{margin-top:4px;font-size:14px}
+.capture .actions{gap:12px;align-items:center}
+#openDemo{background:#ffffff11;color:white;border:1px solid #ffffff50;font-size:14px}
+#editor label{font-size:14px}
+#editor input,#editor textarea{font-size:15px;background:#fbfcfb}
+#editor h2{letter-spacing:-.45px}
+#editor h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;margin-right:8px;background:#dcf7c9;color:#153831;font-size:14px}
+#clip::file-selector-button{background:#e2eee6;color:#163832;border:none;border-radius:6px;font:inherit;padding:6px 12px;cursor:pointer;margin-right:10px}
+#clip{padding:6px}
+#editor small{color:#526861}
+#editor footer small{color:#d4e6df}
+#editor button{font-size:14px}
+#editor video{background:#eaf0ec}
+#assist{border-left:5px solid #66bb8b}
+#preview{font-family:"Segoe UI",system-ui,sans-serif}
+#result{font-size:18px}
+#demo iframe{height:192px}
+@media(max-width:820px){
+header{flex-wrap:wrap;gap:8px;padding:14px 20px}
+nav{order:3;width:100%}
+nav button{padding:9px;font-size:13px}
+main{margin-top:24px}
+article{padding:16px}
+.capture{padding:16px}
+}
+@media(max-width:430px){nav{justify-content:space-between}nav button{padding:8px 4px;font-size:12px}header span{font-size:10px}}
 </style>
-<header><span>● LOCAL SESSION</span>↻ BugReplay</header>
-<main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#b7f680"/><path d="M9 14a10 10 0 1 1 0 9 M8 8v7h7" fill="none" stroke="#113932" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13v10l8-5z" fill="#113932"/></svg>BugReplay</div>
 <nav aria-label="Workspace">
-<button aria-pressed="true" aria-controls="demo">Checkout lab</button>
-<button aria-pressed="false" aria-controls="videoReport">Video report</button>
+<button aria-pressed="true" aria-controls="videoReport">Video report</button>
+<button aria-pressed="false" aria-controls="demo">Checkout lab</button>
 <button aria-pressed="false" aria-controls="imports">Import recording</button>
 </nav>
+<span>● &nbsp; LOCAL SESSION</span></header>
+<main>
 <div id="demo"><h1>Checkout replay lab</h1>
 <p>Add two items, apply the discount, then verify the same clicks against both builds.</p>
 <section><article><h2>01 &nbsp; Demo checkout · Original</h2>
@@ -67,36 +128,52 @@ nav button[aria-pressed=true]{background:#153831;color:white}
 <ol id="timeline" aria-label="Click sequence"></ol>
 <small>Each path starts at the HTML root. Numbers show child positions, counting from 1. Matching paths indicate the same position in the page layout.</small>
 </article></div><div id="videoReport" hidden>
-<h1>Turn a recording into a bug report</h1>
-<p>Play the clip, mark the important moments and describe what went wrong. Everything stays in this tab.</p>
+<h1>Capture a bug</h1>
+<p>Record what happened. Review a local AI draft and share the steps with your developer.</p>
+<div class="capture">
+<div><strong>Instant replay</strong>
+<small id="captureStatus" role="status">Keep the latest 60 seconds of a tab. Video only. Avoid private content.</small></div>
+<div class="actions">
+<button type="button" id="openDemo">Try recorded demo</button>
+<button id="record" type="button">● &nbsp; Record tab</button>
+<button id="stopCapture" type="button" hidden>■ &nbsp; Report bug</button>
+<button id="cancelCapture" type="button" hidden>Discard recording</button>
+</div></div>
 <form id="editor">
 <section>
 <article>
-<h2>1 &nbsp; Review the recording</h2>
+<h2><span>1</span>Review the recording</h2>
 <label for="clip">Choose an MP4 or WebM file</label>
 <input type="file" id="clip" accept="video/mp4,video/webm,.mp4,.webm">
 <video controls playsinline preload="metadata" aria-label="Bug recording" hidden></video>
 <small role="status" id="clipStatus">You can also write a report without a video.</small>
-<div class="actions"><button type="button" id="mark" disabled>+ Mark current time</button>
+<div class="actions"><button type="button" id="saveVideo" hidden>Save video</button><button type="button" id="mark" disabled>+ Mark current time</button>
 <button type="button" id="example">Try checkout example</button></div>
 <label for="actions">Steps to reproduce</label>
 <textarea id="actions" rows="6" required placeholder="One action per line. For example, add two headphones to the cart."></textarea>
 <small>Pause at an action, mark its time, then type what happened.</small>
 </article>
 <article>
-<h2>2 &nbsp; Describe the problem</h2>
+<h2><span>2</span>Describe the problem</h2>
 <label for="summary">Bug title</label>
 <input id="summary" required placeholder="Discount leaves checkout total unchanged">
 <label for="environment">Page and environment (optional)</label>
 <input id="environment" placeholder="Checkout, Chrome on Windows">
 <label for="expected">What should have happened?</label>
-<textarea required rows="3" id="expected" placeholder="The coupon should reduce the total by 10%."></textarea>
+<textarea required rows="3" id="expected" maxlength="1000" placeholder="The coupon should reduce the total by 10%."></textarea>
 <label for="actual">What actually happened?</label>
 <textarea required rows="3" id="actual" placeholder="The total stayed the same after applying the coupon."></textarea>
 </article>
 </section>
+<article id="assist">
+<div class="aiHead"><h2>Local AI draft</h2><button type="button" id="prepare" hidden>Preview frames</button></div>
+<small id="aiStatus" role="status">Open a recording to preview frames for local analysis.</small>
+<div id="frames"></div>
+<button type="button" id="analyze" hidden>Draft from selected frames</button>
+<div id="review" hidden><pre id="suggestion"></pre><button type="button" id="apply">Use draft</button></div>
+</article>
 <footer>
-<h2>3 &nbsp; Developer report</h2>
+<h2><span>3</span>Developer report</h2>
 <pre id="preview"></pre>
 <small>Based on your notes. Review for private details before sharing. Attach the video separately. Refreshing clears the draft.</small>
 <div class="actions"><button type="submit">Download Markdown</button><button type="button" id="discard">Clear draft</button></div>
@@ -235,9 +312,11 @@ const notes = $('#actions');
 const fields = [$('#summary'), $('#environment'), notes, $('#expected'), $('#actual')];
 let clipUrl = '';
 let ready = false;
+let aiUsed = false;
 
 function releaseClip() {
   ready = false;
+  $('#saveVideo').hidden = true;
   $('#mark').disabled = true;
   player.hidden = true;
   player.removeAttribute('src');
@@ -267,8 +346,9 @@ player.onloadedmetadata = () => {
   if (!clipUrl || player.currentSrc !== clipUrl) return;
   if (!player.videoWidth) return clipError();
   ready = true;
+  $('#saveVideo').hidden = false;
   $('#mark').disabled = false;
-  $('#clipStatus').textContent = 'Ready. Play the video to find a step.';
+  $('#clipStatus').textContent = 'Ready. Preview frames below for AI assistance or mark a step manually.';
   preview();
 };
 $('#mark').onclick = () => {
@@ -290,11 +370,12 @@ function preview() {
   });
   const lines = actions.split('\n').map(line => line.trim()).filter(Boolean);
   if (lines.some(line => /^\[\d+:\d+\]$/.test(line))) notes.setCustomValidity('Describe the action after each timestamp.');
-  const report = ['# ' + (title || 'Untitled issue'), '', 'Tester observations - verification pending'];
-  if (environment) report.push('Environment: ' + environment);
-  if (ready) report.push('Recording (attach separately): ' + clip.files[0].name);
-  report.push('', '## Steps to reproduce', ...lines.map((line, i) => (i + 1) + '. ' + line),
-    '', '## Expected result', expected, '', '## Actual result', actual);
+  const safe = text => text.replace(/[<>\[\]]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const report = ['# ' + safe(title || 'Untitled issue'), '', aiUsed ? 'AI-assisted draft - verification pending' : 'Tester observations - verification pending'];
+  if (environment) report.push('Environment: ' + safe(environment));
+  if (ready) report.push('Recording (attach separately): ' + safe(clip.files[0].name));
+  report.push('', '## Steps to reproduce', ...lines.map((line, i) => (i + 1) + '. ' + safe(line).replace(/^&#91;(\d+:\d+)&#93;/, '[$1]')),
+    '', '## Expected result', safe(expected), '', '## Actual result', safe(actual));
   $('#preview').textContent = report.join('\n');
 }
 editor.oninput = preview;
@@ -326,4 +407,7 @@ $('#example').onclick = () => {
   preview();
 };
 preview();
-</script></html>
+$('[aria-controls=videoReport]').click();
+</script>
+<script src="/capture.js"></script>
+<script src="/assist.js"></script></html>

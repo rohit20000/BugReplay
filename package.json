@@ -1,8 +1,8 @@
 {
   "name": "bugreplay",
   "version": "1.0.0",
-  "description": "Record and verify local browser regressions",
-  "main": "index.js",
+  "description": "Capture browser video, draft bug reports with local AI and verify a checkout regression",
+  "main": "server.js",
   "scripts": {
     "test": "node --env-file-if-exists=.env.test --test test/*.test.js",
     "start": "node server.js"
@@ -12,6 +12,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "webm-muxer": "^5.1.4"
   }
 }
