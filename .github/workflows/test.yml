@@ -13,3 +13,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Package tracked source and walkthrough
+        run: git archive --format=zip --prefix=BugReplay/ -o BugReplay.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BugReplay
+          path: BugReplay.zip

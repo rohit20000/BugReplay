@@ -1,0 +1,6 @@
+Total Price Discrepancy After Applying Coupon
+1. The initial checkout screen shows Studio headphones priced at ₹1,000 each, with 0 items and a total of ₹0.
+2. After adding one item, the screen updates to show 1 item, a total of ₹1,000, and the 'Apply 10% off' option is visible.
+3. After adding a second item, the screen updates to show 2 items and a total of ₹2,000, with the 'Apply 10% off' option visible.
+4. After applying the 10% off coupon, the screen shows 2 items, a total of ₹2,000, and a confirmation message 'Coupon accepted · 10% off' is displayed.
+The total price remains ₹2,000 after applying the 10% off coupon to 2 items, despite the expectation that the total should be ₹1,800 (2000 * 0.90). The 'Coupon accepted · 10% off' confirmation is present, but the total value does not reflect the 10% discount.
