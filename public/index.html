@@ -52,7 +52,7 @@ nav button[aria-pressed=true]{background:#153831;color:white}
 <article>
 <h2><label for="report">Choose a JSON recording</label></h2>
 <input id="report" type="file" accept=".json,application/json">
-<button id="clear" hidden>Clear</button>
+<button id="sample">Load sample</button> <button id="clear" hidden>Clear</button>
 <div id="status" role="status">Up to 100 clicks · 256 KB maximum</div>
 <ol id="timeline" aria-label="Click sequence"></ol>
 <small>Each path starts at the HTML root. Numbers show child positions, counting from 1. Matching paths indicate the same position in the page layout.</small>
@@ -137,29 +137,48 @@ $('#report').onchange = async event => {
   resetReport('Reading recording...');
   const current = revision;
   if (file.size > 256 * 1024) return resetReport('File too large. Choose a recording up to 256 KB.');
+  let raw;
   try {
-    const raw = await file.text();
-    if (current !== revision) return;
-    const data = JSON.parse(raw);
-    if (data?.version !== 1 || !Array.isArray(data.steps) ||
-        data.steps.length > 100 || !data.steps.every(validStep)) throw Error();
-    if (!data.steps.length) return resetReport('This recording contains no clicks.');
-    const buttons = data.steps.filter(step => step.kind === 'button').length;
-    $('#status').textContent = file.name + ' · Clicks: ' + data.steps.length +
-      ' · Buttons: ' + buttons + ' · Links: ' + (data.steps.length - buttons);
-    data.steps.forEach(({kind, path}, index) => {
-      const row = document.createElement('li');
-      row.className = kind;
-      const number = document.createElement('b');
-      number.textContent = index + 1;
-      const detail = document.createElement('code');
-      detail.textContent = 'HTML › ' + path.join(' › ');
-      row.append(number, kind === 'button' ? 'Button click' : 'Link click', detail);
-      $('#timeline').append(row);
-    });
-    $('#clear').hidden = false;
+    raw = await file.text();
   } catch {
-    if (current === revision) resetReport('Invalid recording. Choose a BugReplay v1 JSON export with up to 100 clicks.');
+    if (current === revision) resetReport('Cannot read the file. Save a local copy or try Load sample.');
+    return;
   }
+  if (current === revision) showReport(file.name, raw);
 };
+
+$('#sample').onclick = () => {
+  resetReport('');
+  showReport('Sample recording', '{"version":1,"steps":[{"action":"click","kind":"button","path":[2,3]},{"action":"click","kind":"button","path":[2,3]},{"action":"click","kind":"link","path":[2,4,1]}]}');
+};
+
+function showReport(name, raw) {
+  let data;
+  try {
+    data = JSON.parse(raw.replace(/^\uFEFF+/, ''));
+  } catch {
+    return resetReport('Cannot parse JSON. Choose the original UTF-8 file from Stop & save.');
+  }
+  if (data?.version === undefined) return resetReport('Missing recording version. Choose bugreplay-clicks.json from the extension or try Load sample.');
+  if (data.version !== 1) return resetReport('Unsupported version. This dashboard reads BugReplay v1 exports.');
+  if (!Array.isArray(data.steps)) return resetReport('Missing click list. Export the recording again using Stop & save.');
+  if (data.steps.length > 100) return resetReport('Too many clicks. Choose a recording with up to 100 clicks.');
+  const invalid = data.steps.findIndex(step => !validStep(step));
+  if (invalid !== -1) return resetReport('Invalid click at step ' + (invalid + 1) + '. Expected a button or link with a numeric path.');
+  if (!data.steps.length) return resetReport('This recording contains no clicks.');
+  const buttons = data.steps.filter(step => step.kind === 'button').length;
+  $('#status').textContent = name + ' · Clicks: ' + data.steps.length +
+    ' · Buttons: ' + buttons + ' · Links: ' + (data.steps.length - buttons);
+  data.steps.forEach(({kind, path}, index) => {
+    const row = document.createElement('li');
+    row.className = kind;
+    const number = document.createElement('b');
+    number.textContent = index + 1;
+    const detail = document.createElement('code');
+    detail.textContent = 'HTML › ' + path.join(' › ');
+    row.append(number, kind === 'button' ? 'Button click' : 'Link click', detail);
+    $('#timeline').append(row);
+  });
+  $('#clear').hidden = false;
+}
 </script></html>

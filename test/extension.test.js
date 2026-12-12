@@ -75,12 +75,21 @@ test('extension exports trusted clicks and dashboard validates imports offline',
     assert.match(await dashboard.innerText('#status'), /Buttons: 1 · Links: 1/);
     await dashboard.click('#clear');
     assert.equal(await rows.count(), 0);
+    await dashboard.click('#sample');
+    assert.equal(await rows.count(), 3);
+    const sample = await rows.allTextContents();
+    await dashboard.click('#clear');
+    await input.setInputFiles(path.resolve(__dirname, '../examples/sample.json'));
+    await rows.nth(2).waitFor();
+    assert.deepEqual(await rows.allTextContents(), sample);
     for (const [contents, message] of [
-      ['{', 'Invalid recording'],
-      [JSON.stringify({ version: 2, steps: [] }), 'Invalid recording'],
+      ['{}', 'Missing recording version'],
+      ['{"version":1}', 'Missing click list'],
+      ['{', 'Cannot parse JSON'],
+      [JSON.stringify({ version: 2, steps: [] }), 'Unsupported version'],
       [JSON.stringify({ version: 1, steps: [] }), 'no clicks'],
-      [JSON.stringify({ version: 1, steps: Array(101).fill(report.steps[0]) }), 'Invalid recording'],
-      [JSON.stringify({ version: 1, steps: [{ ...report.steps[0], path: ['<script>'] }] }), 'Invalid recording'],
+      [JSON.stringify({ version: 1, steps: Array(101).fill(report.steps[0]) }), 'Too many clicks'],
+      [JSON.stringify({ version: 1, steps: [{ ...report.steps[0], path: ['<script>'] }] }), 'Invalid click at step 1'],
       ['x'.repeat(262145), 'File too large']
     ]) {
       await input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(contents) });

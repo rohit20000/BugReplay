@@ -21,3 +21,4 @@ Model and reasoning settings were not independently verified for this session. R
 - The first integration run caught corrupted separator characters from shell encoding. Corrected the separators and reran all four tests successfully.
 - Checked the actual extension export, discard, clear, malformed files, unsupported versions, empty and oversized recordings, invalid paths and absence of network requests during import.
 - Live Chrome check at 375px width preserved the checkout clicks after switching tabs and verified 2000 to 1800.
+Import troubleshooting: original error not reproduced with the shipped sample or extension export in Chrome. Added local Load sample and specific validation errors. Verified matching timelines and all four tests passed.
