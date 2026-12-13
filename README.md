@@ -1,5 +1,9 @@
 # BugReplay
 
+[Walkthrough](evidence/BugReplay.mp4) · [Latest release](https://github.com/rohit20000/BugReplay/releases/latest) · [Submission](SUBMISSION.md) · [Evidence](evidence/lifecycle.md)
+
+![BugReplay investigation dashboard](evidence/dashboard.png)
+
 Record the last minute of a browser tab, prepare an editable report with local AI, and share the recording alongside the report. The separate checkout lab demonstrates repeatable tests against an intentionally broken and a corrected build.
 
 ## Run locally
@@ -13,7 +17,7 @@ npm start
 
 Open [BugReplay](http://127.0.0.1:4173) in Chrome. In Windows PowerShell use `npm.cmd` if npm scripts are blocked. To run the checkout lab on Linux or macOS also install Playwright Chromium with `npx playwright install --with-deps chromium`. Windows replay uses installed Google Chrome. Set PORT before starting to change the dashboard port. The optional extension uses 4173.
 
-- [Watch the 39-second walkthrough](evidence/BugReplay.mp4)
+- [Watch the 58-second walkthrough](evidence/BugReplay.mp4)
 - [See the editable example report](examples/report.md) and [source recording](examples/checkout.webm)
 - [Inspect lifecycle evidence](evidence/lifecycle.md)
 
@@ -47,6 +51,21 @@ Choose **Checkout lab**, add two items, apply 10% off, then verify the INR 1,800
 ## Test
 
 On Windows install the Playwright test browser with `npx.cmd playwright install chromium`. On Linux or macOS run `npx playwright install --with-deps chromium`. Run `npm test`. Tests use isolated browser profiles and controlled fixture data. The browser test intercepts the AI response and checks the images submitted. Ollama is unnecessary for CI. For a live model check use the recorded demo above.
+
+## Manage a bug
+
+From **Video report**, complete the required fields and select **Save & investigate**. The **Bug dashboard** keeps the text, priority, findings, issue link and event history in this browser's local storage. It does not store your video or the original source excerpt. Findings can quote source lines. Export history before clearing site data. The history is local to the browser profile, hostname and port.
+
+1. Choose **Try demo bug** for a case with source code, or select a saved report. Search by text, priority or ID and filter by status.
+2. Choose **Investigate locally** for an Ollama hypothesis. For a separate read-only investigation, paste a short relevant code excerpt and choose **Review with Codex**. Inspect your report and excerpt for sensitive information first. Confirming sends both to the signed-in Codex service. It may use your plan allowance. The CLI must be installed as `codex` on PATH, authenticated and support the flags in investigation.js. The tested version was 0.177.1. The service uses a temporary folder, read-only sandbox and a JSON output schema. It does not apply a patch.
+3. Check the evidence and regression proposal. In **Fix history**, set priority and record a note when moving from Open to Investigating, Fixed or back to Open. Fixed is manual. Only the bundled checkout can run **Run checkout verification** to produce Verified. Use **Export history** to save a JSON snapshot.
+4. In **GitHub**, enter an owner and repository, check the title and message, then open the issue form. Review the draft on GitHub before posting. The prefilled URL may enter browser history. Paste the published issue URL to link the case. No automatic attachment upload. Long bodies can be copied separately.
+
+### Optional direct GitHub integration
+
+The server supports a single repository. Set BUGREPLAY_REPO to the exact owner/repository and supply BUGREPLAY_GITHUB_TOKEN through your local process environment with issue creation permission only for the intended repository. Restart the server. Do not put credentials into a report or commit them. Only the configured destination offers **Create GitHub issue**, with explicit confirmation. An uncertain response should be checked on GitHub before retrying.
+
+This is a single-user loopback app. Do not expose the service to a LAN or public network. Keep credentials out of source snippets. Handle video, AI output and downloaded history as private until reviewed.
 
 ## Architecture
 

@@ -1,0 +1,11 @@
+Codex · 12/13/2026, 2:42:19 PM
+Possible cause
+The nonempty query string may prevent the discount from affecting the total while still allowing coupon acceptance.
+Evidence
+With location.search equal to '?before', discounted && !location.search evaluates to false, so qty * (discounted && !location.search ? 900 : 1000) gives INR 2,000 for two items. The confirmation depends only on discounted.
+How to check
+Repeat the same checkout with an empty query string. If the accepted coupon still leaves the total at INR 2,000, the hypothesis is disproved.
+Suggested fix
+Remove the query string condition and calculate the total using qty * (discounted ? 900 : 1000).
+Regression test
+Test both '?before' and an empty query with two INR 1,000 headphones. Verify that applying the coupon shows acceptance and reduces the total from INR 2,000 to INR 1,800 in both cases.

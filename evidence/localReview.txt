@@ -1,0 +1,11 @@
+Local AI · 12/13/2026, 2:42:10 PM
+Possible cause
+The total calculation logic incorrectly defaults to the full price (INR 1000) when the coupon is applied, failing to apply the 10% discount to the quantity.
+Evidence
+The observed total is INR 2,000, while the expected total is INR 1,800. The code calculates the total as `qty * (discounted && !location.search ? 900 : 1000)`.
+How to check
+Verify if the calculation uses 900 when `discounted` is true and `location.search` is empty, which should be the case after applying the coupon.
+Suggested fix
+Suggestion withheld because it repeats the supplied code. Inspect the failing branch and compare runtime values before modifying it.
+Regression test
+Add two items (qty=2) and click the coupon button (setting `discounted=true`) while `location.search` is empty. Expected total in #total should be '1800'.
