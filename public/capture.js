@@ -117,7 +117,7 @@ $('#openDemo').onclick = async () => {
     clip.dispatchEvent(new Event('change'));
     $('#environment').value = 'Studio Supply demo checkout, Chromium';
     $('#expected').value = 'After applying 10% off to two headphones the total should fall from INR 2,000 to INR 1,800.';
-    captureStatus.textContent = 'Demo loaded. Play the clip, then select Preview frames below.';
+    captureStatus.textContent = 'Demo loaded. Review the selected moments, then choose Analyze video & draft report.';
     preview();
   } catch { captureStatus.textContent = 'Could not load the sample. Restart the local server and retry.'; }
   finally { button.disabled = false; }

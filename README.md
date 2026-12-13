@@ -23,7 +23,7 @@ Choose **Try recorded demo**. Watch the clip and check the expected result. Two 
 
 **Local AI is optional.** Start Ollama with an installed local vision model supporting images and structured JSON. Check `ollama list`. BugReplay queries the loopback Ollama API on port 11434 and takes the first locally installed model reporting vision support. To select one explicitly, set BUGREPLAY_MODEL to the exact name from that list before starting the app. No hosted AI key is needed. If no compatible model is available, the editor, recording and export still work. **Try checkout example** fills a separate manual example.
 
-Select **Preview frames**. Uncheck sensitive or irrelevant frames, and choose **Draft from selected frames**. The local service receives up to five JPEGs and the expected result. Inspect the draft against the video. A few frames can miss rapid transitions, and models may infer incorrect actions. **Use draft** fills the title, steps and observed result. Replace guesses with confirmed actions. Set the expected outcome yourself. Download Markdown and save the video separately. No automatic issue submission occurs.
+Five previews appear automatically. Pause on the bug and choose **Use paused moment** to replace the nearest preview. Uncheck sensitive or irrelevant frames, and choose **Analyze video & draft report**. The local service receives up to five JPEGs and the expected result. Inspect the draft against the video. A few frames can miss rapid transitions, and models may infer incorrect actions. **Use draft** fills the title, steps and observed result. Replace guesses with confirmed actions. Set the expected outcome yourself. Download Markdown and save the video separately. No automatic issue submission occurs.
 
 ## Record your own issue
 

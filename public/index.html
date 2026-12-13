@@ -97,6 +97,18 @@ article{padding:16px}
 .capture{padding:16px}
 }
 @media(max-width:430px){nav{justify-content:space-between}nav button{padding:8px 4px;font-size:12px}header span{font-size:10px}}
+#assist{margin:12px 0 18px;background:#eef7f1;padding:14px;border-radius:12px}
+#assist h2{font-size:17px}
+#assist button{padding:9px 10px}
+#focusFrame,#prepare{background:#dceae3}
+#frames{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#editor #frames label{font-size:12px;margin:10px 0;overflow-wrap:anywhere}
+#frames input{margin-right:3px}
+#frames img{height:54px;object-fit:contain;background:#dfe9e4}
+#frames label:has(input:checked) img{outline:2px solid #338064}
+#analyze{margin-top:6px}
+#review{border-top:1px solid #b5cebf;margin-top:14px}
+@media(max-width:780px){#frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#b7f680"/><path d="M9 14a10 10 0 1 1 0 9 M8 8v7h7" fill="none" stroke="#113932" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13v10l8-5z" fill="#113932"/></svg>BugReplay</div>
 <nav aria-label="Workspace">
@@ -155,6 +167,14 @@ article{padding:16px}
 </article>
 <article>
 <h2><span>2</span>Describe the problem</h2>
+<div id="assist" hidden>
+<div class="aiHead"><h2>Local AI draft</h2><button type="button" id="prepare" hidden>Reset frames</button></div>
+<small id="aiStatus" role="status">Open a recording to preview frames for local analysis.</small>
+<div id="frames"></div>
+<button type="button" id="focusFrame">Use paused moment</button>
+<button type="button" id="analyze" hidden>Analyze video &amp; draft report</button>
+<div id="review" hidden><pre id="suggestion"></pre><button type="button" id="apply">Use draft</button></div>
+</div>
 <label for="summary">Bug title</label>
 <input id="summary" required placeholder="Discount leaves checkout total unchanged">
 <label for="environment">Page and environment (optional)</label>
@@ -165,13 +185,7 @@ article{padding:16px}
 <textarea required rows="3" id="actual" placeholder="The total stayed the same after applying the coupon."></textarea>
 </article>
 </section>
-<article id="assist">
-<div class="aiHead"><h2>Local AI draft</h2><button type="button" id="prepare" hidden>Preview frames</button></div>
-<small id="aiStatus" role="status">Open a recording to preview frames for local analysis.</small>
-<div id="frames"></div>
-<button type="button" id="analyze" hidden>Draft from selected frames</button>
-<div id="review" hidden><pre id="suggestion"></pre><button type="button" id="apply">Use draft</button></div>
-</article>
+
 <footer>
 <h2><span>3</span>Developer report</h2>
 <pre id="preview"></pre>
@@ -348,7 +362,7 @@ player.onloadedmetadata = () => {
   ready = true;
   $('#saveVideo').hidden = false;
   $('#mark').disabled = false;
-  $('#clipStatus').textContent = 'Ready. Preview frames below for AI assistance or mark a step manually.';
+  $('#clipStatus').textContent = 'Ready. Pause on the bug and choose Use paused moment if it is missing from the previews.';
   preview();
 };
 $('#mark').onclick = () => {

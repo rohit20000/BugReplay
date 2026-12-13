@@ -41,8 +41,11 @@ test('capture a checkout tab, review selected frames and edit a suggested report
   await page.waitForSelector('#saveVideo');
   assert.ok(await page.locator('video').evaluate(el => el.duration > 0 && el.duration <= 60.2));
   await page.fill('#expected', 'Discount expected');
-  await page.click('#prepare');
+  // Loading a recording should expose analysis without an extra preview click.
   await page.waitForSelector('#analyze');
+  assert.equal(await page.locator('#frames img').count(), 5);
+  await page.click('#focusFrame');
+  await page.getByText(/Added the paused moment/).waitFor();
   assert.equal(await page.locator('#frames img').count(), 5);
   await page.locator('#frames input').first().uncheck();
   assert.equal(submitted, undefined);
