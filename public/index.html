@@ -110,9 +110,11 @@ article{padding:16px}
 #review{border-top:1px solid #b5cebf;margin-top:14px}
 @media(max-width:780px){#frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="/tracker.css">
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#b7f680"/><path d="M9 14a10 10 0 1 1 0 9 M8 8v7h7" fill="none" stroke="#113932" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13v10l8-5z" fill="#113932"/></svg>BugReplay</div>
 <nav aria-label="Workspace">
 <button aria-pressed="true" aria-controls="videoReport">Video report</button>
+<button aria-pressed="false" aria-controls="tracker">Bug dashboard</button>
 <button aria-pressed="false" aria-controls="demo">Checkout lab</button>
 <button aria-pressed="false" aria-controls="imports">Import recording</button>
 </nav>
@@ -144,7 +146,7 @@ article{padding:16px}
 <p>Record what happened. Review a local AI draft and share the steps with your developer.</p>
 <div class="capture">
 <div><strong>Instant replay</strong>
-<small id="captureStatus" role="status">Keep the latest 60 seconds of a tab. Video only. Avoid private content.</small></div>
+<small id="captureStatus" role="status">Open the site in another tab first. Capture up to 60 seconds without audio.</small></div>
 <div class="actions">
 <button type="button" id="openDemo">Try recorded demo</button>
 <button id="record" type="button">● &nbsp; Record tab</button>
@@ -190,17 +192,70 @@ article{padding:16px}
 <h2><span>3</span>Developer report</h2>
 <pre id="preview"></pre>
 <small>Based on your notes. Review for private details before sharing. Attach the video separately. Refreshing clears the draft.</small>
-<div class="actions"><button type="submit">Download Markdown</button><button type="button" id="discard">Clear draft</button></div>
-</footer>
+<div class="actions"><button type="button" id="saveCase">Save &amp; investigate</button><button type="submit">Download Markdown</button><button type="button" id="discard">Clear draft</button></div>
+<div id="saveStatus" role="status"></div></footer>
 </form>
-</div></main>
+</div><div id="tracker" hidden>
+<div class="boardHead"><div><h1>Bug dashboard</h1><p>Track each report from the first observation to a checked fix.</p></div>
+<div class="tools"><button id="addFixture" class="pale">Try demo bug</button><button id="newReport">+ Video report</button></div></div>
+<div id="metrics"></div>
+<div id="notice" role="status"></div>
+<div class="workspace">
+<article id="queue">
+<div class="tools"><input type="search" id="query" aria-label="Search reports" placeholder="Search reports"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Fixed</option><option>Verified</option></select></div>
+<div id="rows"></div>
+<small>Saved in this browser only. Export important reports before clearing site data.</small>
+</article>
+<article id="ticket" hidden>
+<div class="spread"><div id="identity"></div><button class="pale" id="exportCase">Export history ↓</button></div>
+<h2 id="caseTitle"></h2>
+<div id="facts"></div>
+<details><summary>Reproduction steps and environment</summary><pre id="caseSteps"></pre></details>
+<div class="tools" id="caseTabs">
+<button data-view="diagnose" aria-pressed="true">Investigate</button>
+<button data-view="resolve">Fix history</button>
+<button data-view="publish">GitHub</button>
+</div>
+<div id="diagnose">
+<h3>Root cause investigation</h3>
+<p>Use the report alone or include relevant source. Findings are hypotheses until tested.</p>
+<label for="snippet">Source excerpt · optional for local AI</label>
+<textarea rows="5" maxlength="12000" id="snippet" placeholder="Paste relevant code without secrets. The excerpt is not saved."></textarea>
+<div class="tools"><button id="localReview">Investigate locally</button><button class="dark" id="codexReview">Review with Codex</button></div>
+<small>Local AI uses Ollama. Codex sends this report and excerpt to your signed-in Codex service after confirmation. Saved findings can include quoted lines.</small>
+<div id="diagnostic" role="status"></div>
+<div id="findings"></div></div>
+<div id="resolve" hidden>
+<h3>Update this bug</h3>
+<div class="tools"><label>Priority<select id="priority"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></label>
+<label>Status<select id="progress"><option>Open</option><option>Investigating</option><option>Fixed</option><option id="verifiedOption" disabled>Verified</option></select></label></div>
+<label for="changeNote">Fix, test evidence or reason for reopening</label>
+<textarea id="changeNote" rows="3" maxlength="1500" placeholder="Describe what changed, where, and what you checked."></textarea>
+<div class="tools"><button id="updateBug">Save update</button><button class="dark" id="testDemo" hidden>Run checkout verification</button></div>
+<small>Fixed records a manual resolution. Verified requires a failing original and passing patch in the demo lab.</small>
+<h3>Activity</h3><div id="history"></div>
+<button class="pale" id="deleteCase">Delete local report</button></div>
+<div id="publish" hidden>
+<h3>Create a GitHub issue</h3>
+<p>Review the exact text before sending it. Video and source excerpts are excluded.</p>
+<label>Repository<input id="repo" placeholder="owner/repository" maxlength="140"></label>
+<label>Issue title<input id="issueTitle" maxlength="240"></label>
+<label>Issue description<textarea rows="10" id="issueBody" maxlength="16000"></textarea></label>
+<div class="tools"><button id="createIssue">Open GitHub issue form ↗</button><button class="pale" id="copyIssue">Copy text</button></div>
+<small id="publishHint"></small>
+<label>Link an existing issue<input type="url" id="issueURL" placeholder="https://github.com/owner/repo/issues/123"></label>
+<button id="linkIssue" class="pale">Save link</button>
+<div id="linked"></div></div>
+</article>
+<article id="emptyBoard"><h2>Start with a report</h2><p>Save a video report or try the checkout bug to explore the investigation and fix history.</p></article>
+</div></div></main>
 <script>
 const $ = selector => document.querySelector(selector);
 const steps = [];
 let version = 0;
 function clearResult() {
   version++;
-  $('a').hidden = true;
+  $('#demo a').hidden = true;
   $('#result').textContent = 'Run a replay to compare the totals.';
 }
 $('input[type=number]').oninput = clearResult;
@@ -234,8 +289,8 @@ $('#verify').onclick = async () => {
     if (current !== version) return;
     const verdict = after !== expected ? 'Fix failed' : before === expected ? 'Both passed' : 'Fix verified';
     $('#result').textContent = verdict + ' · Original ₹' + before + ' → Patched ₹' + after + ' · Expected ₹' + expected;
-    $('a').href = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source);
-    $('a').hidden = false;
+    $('#demo a').href = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source);
+    $('#demo a').hidden = false;
   } catch {
     if (current === version) $('#result').textContent = 'Replay unavailable. Check the server and browser installation, then retry.';
   } finally {
@@ -424,4 +479,4 @@ preview();
 $('[aria-controls=videoReport]').click();
 </script>
 <script src="/capture.js"></script>
-<script src="/assist.js"></script></html>
+<script src="/assist.js"></script><script src="/tracker.js"></script></html>

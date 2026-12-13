@@ -6,9 +6,12 @@ const port = Number(process.env.PORT || 4173);
 let host;
 let busy = false;
 let drafting = false;
+let publishing = false;
+const { investigate, codexReview, validCase, configuredRepo, createIssue } = require('./investigation');
 const { analyze, validRequest } = require('./vision');
 
 const scripts = new Map([
+  ['/tracker.js', '/public/tracker.js'],
   ['/assist.js', '/public/assist.js'],
   ['/encoder.js', '/public/encoder.js'],
   ['/capture.js', '/public/capture.js'],
@@ -23,6 +26,14 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Type', 'video/webm');
     return res.end(fs.readFileSync(__dirname + '/examples/checkout.webm'));
   }
+  if (req.method === 'GET' && req.url === '/tracker.css') {
+    res.setHeader('Content-Type', 'text/css; charset=utf-8');
+    return res.end(fs.readFileSync(__dirname + '/public/tracker.css'));
+  }
+  if (req.method === 'GET' && req.url === '/settings') {
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ repository: configuredRepo() }));
+  }
   if (req.url === '/favicon.ico') return reject(204);
   if (req.method === 'GET' && scripts.has(req.url)) {
     res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -34,7 +45,7 @@ const server = http.createServer(async (req, res) => {
     return res.end(fs.readFileSync(__dirname + '/public/' +
       (req.url === '/' ? 'index.html' : 'store.html')));
   }
-  if (req.method !== 'POST' || !['/verify', '/analyze'].includes(req.url) ||
+  if (req.method !== 'POST' || !['/verify', '/analyze', '/investigate', '/codex', '/issue'].includes(req.url) ||
       req.headers.origin !== 'http://' + host ||
       req.headers['content-type'] !== 'application/json') return reject(403);
   const vision = req.url === '/analyze';
@@ -43,9 +54,30 @@ const server = http.createServer(async (req, res) => {
   try {
     for await (const chunk of req) {
       body += chunk;
-      if (body.length > (vision ? 3010000 : 2048)) return reject(413);
+      if (body.length > (vision ? 3010000 : req.url === '/verify' ? 2048 : 96000)) return reject(413);
     }
   } catch { return reject(400); }
+  if (['/investigate', '/codex', '/issue'].includes(req.url)) {
+    let data;
+    try { data = JSON.parse(body); } catch { return reject(400); }
+    const issue = req.url === '/issue';
+    const codex = req.url === '/codex';
+    if (!issue && (!validCase(data) || (codex && (!data.code.trim() || data.confirm !== true)))) return reject(400);
+    if (issue && !configuredRepo()) return reject(403);
+    if (issue ? publishing : drafting) return reject(409);
+    if (issue) publishing = true;
+    else drafting = true;
+    try {
+      const result = await (issue ? createIssue(data) : codex ? codexReview(data) : investigate(data));
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify(result));
+    } catch { reject(503); } finally {
+      if (issue) publishing = false;
+      else drafting = false;
+    }
+    return;
+  }
   if (vision) {
     if (drafting) return reject(409);
     let payload;

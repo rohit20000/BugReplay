@@ -24,7 +24,7 @@ test('video notes become a local Markdown report with editable steps', async t =
     await page.goto('http://127.0.0.1/');
     const requests = [];
     page.on('request', r => { if (r.url().startsWith('http')) requests.push(r.url()); });
-    await page.getByText('Video report').click();
+    await page.getByRole('button', { name: 'Video report', exact: true }).click();
     await page.click('#example');
     assert.match(await page.innerText('#preview'), /INR 1,800/);
     await page.setInputFiles('#clip', { name: 'bad.mp4', mimeType: 'video/mp4', buffer: Buffer.from('bad') });

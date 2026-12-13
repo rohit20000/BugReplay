@@ -1,0 +1,59 @@
+#tracker{font-size:15px}
+#tracker .boardHead,.spread,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.boardHead,.spread{justify-content:space-between}
+#tracker h1+p{margin-bottom:0}
+#tracker button,#saveCase{font-size:14px}
+#tracker .pale,#saveCase{background:#e1eee9}
+#tracker .dark{background:#153c36;color:white}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 14px}
+#metrics button{border:1px solid #d9e4df;display:flex;align-items:center;justify-content:space-between;padding:18px;background:white;text-align:left}
+#metrics button[aria-pressed=true]{background:#153c36;color:white}
+#metrics b{font-size:28px;letter-spacing:-1px}
+.workspace{display:grid;grid-template-columns:minmax(290px,34%) minmax(0,1fr);gap:16px;align-items:start}
+#tracker article{min-width:0;overflow-wrap:anywhere}
+#queue{padding:16px}
+#tracker small{display:block;color:#516760;line-height:1.5;margin-top:10px}
+#tracker input,#tracker select,#tracker textarea{font:inherit;display:block;padding:10px;width:100%;border:1px solid #d3e0d9;background:#fbfcfb;border-radius:8px;min-width:0;color:#132f2a}
+#tracker select,#tracker #query{width:auto;flex:1;min-width:95px}
+#tracker textarea{resize:vertical}
+#tracker label{display:block;margin:10px 0;font-weight:600;font-size:14px;flex:1;min-width:132px}
+#tracker label input,#tracker label select,#tracker label textarea{margin-top:5px;font-weight:400}
+#rows{max-height:560px;overflow:auto;margin:12px 0}
+#rows button{background:white;width:100%;display:block;text-align:left;padding:14px;margin:4px 0;border:1px solid transparent}
+#rows button:hover{background:#f0f6f3}
+#rows button[aria-pressed=true]{background:#edf8ee;border-color:#9bc99f}
+#rows strong{display:block;font-size:16px;line-height:1.35;margin:7px 0}
+#tracker .state{display:inline-block;font:600 12px system-ui;background:#ffedcf;color:#854612;border-radius:20px;padding:4px 10px}
+#tracker .Investigating{background:#e4eafa;color:#375484}
+#tracker .Fixed,#tracker .Verified{background:#ccf3de;color:#136444}
+#identity{font-weight:600;color:#50655f;font-size:13px}
+#caseTitle{font-size:clamp(21px,3vw,29px);line-height:1.24;margin:12px 0 20px;letter-spacing:-.7px}
+#facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#facts div{border-radius:10px;background:#edf8ee;padding:14px}
+#facts div+div{background:#fff3e8}
+#facts b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+#tracker pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#tracker details{padding:15px 0}
+#tracker summary{cursor:pointer;font-weight:600}
+#caseTabs{border-block:1px solid #dfe7e2;padding:9px 0;gap:4px}
+#caseTabs button{background:transparent;color:#44625a;padding:8px 12px}
+#caseTabs button[aria-pressed=true]{background:#153c36;color:white}
+#tracker h3{font-size:18px;margin:18px 0 5px;letter-spacing:-.4px}
+#tracker p{margin:4px 0 12px;color:#50665e}
+#findings details,#history div{padding:14px;border-radius:12px;background:#f2f7f4;margin:12px 0}
+#findings pre{margin:4px 0 12px}
+#findings b{display:block;margin-top:14px}
+#history small{margin-top:0}
+#notice:not(:empty),#diagnostic:not(:empty),#saveStatus:not(:empty){display:block;background:#e6f5ec;color:#153831;padding:12px;margin:12px 0;border-radius:10px}
+#notice:not(:empty){position:sticky;top:6px;z-index:2;box-shadow:0 3px 14px #123b3520}
+#tracker a{font-size:14px}
+#snippet{font:13px/1.5 Consolas,monospace!important}
+#tracker button:disabled{cursor:wait}
+@media(max-width:1000px){header{flex-wrap:wrap;padding:12px 20px;gap:8px}nav{order:3;width:100%}}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}#metrics button{padding:10px}#rows{max-height:215px}#facts{grid-template-columns:1fr}#tracker article{padding:15px}#tracker button{font-size:13px}#caseTabs button{padding:7px}}
+
+#snippet{margin-bottom:12px}
+#caseTabs button{line-height:1.4}
+#history div div{padding:0;margin:4px 0}
+#metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){#metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}

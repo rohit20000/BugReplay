@@ -80,7 +80,9 @@ async function startCapture(id) {
     stream?.getTracks().forEach(track => track.stop());
     cleanupCapture(error.message === 'unsupported' ? 'Use a current desktop Chrome browser to record.' :
       error.message === 'tab' ? 'Choose a browser tab. Windows and screens are excluded.' :
-      'Recording did not start. Select Record tab and allow a browser tab.');
+      error.name === 'NotAllowedError' ? 'Sharing was cancelled or denied. Open the site in a second Chrome tab, choose Record tab and select that site in the sharing window.' :
+      error.name === 'NotReadableError' ? 'Chrome could not read this tab. Stop any other capture and retry.' :
+      'Recording did not start. Open the dashboard in desktop Chrome and select a different browser tab.');
   }
 }
 recordButton.onclick = () => startCapture();
